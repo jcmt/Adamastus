@@ -5,3 +5,4 @@ plotly
 requests
 streamlit
 urllib3
+gdown>=6.5.2

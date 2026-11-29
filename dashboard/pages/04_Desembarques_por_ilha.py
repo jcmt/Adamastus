@@ -10,7 +10,7 @@ if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
 from analysis.analysis import prepare_observations
-from dashboard.common import MONTH_NAMES
+from dashboard.common import MONTH_NAMES, initialise_app_data
 from lotacor.database import initialise_database, load_observations, load_download_history
 
 st.set_page_config(page_title="Desembarques por ilha · Adamastus", page_icon="🏝️", layout="wide")
@@ -20,6 +20,7 @@ st.caption("LOTAÇOR · Descargas por Ilha (DPI) · Quantidade, valor económico
 
 @st.cache_data(ttl=60)
 def get_island_data():
+    initialise_app_data()
     initialise_database()
     observations = prepare_observations(load_observations())
     history = load_download_history()

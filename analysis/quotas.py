@@ -1,12 +1,12 @@
-"""Verified fisheries quota and catch-limit reference data."""
-
 from pathlib import Path
+"""Verified fisheries quota and catch-limit reference data."""
 
 import pandas as pd
 
-PROJECT_DIR = Path(__file__).resolve().parents[1]
-QUOTA_DATA_PATH = PROJECT_DIR / "data" / "quota_register.csv"
-QUOTA_EVENTS_PATH = PROJECT_DIR / "data" / "quota_events.csv"
+from config import DATA_DIR
+
+QUOTA_DATA_PATH = DATA_DIR / "quota_register.csv"
+QUOTA_EVENTS_PATH = DATA_DIR / "quota_events.csv"
 
 QUOTA_COLUMNS = [
     "year", "species", "scientific_name", "stock_code", "source_level",
