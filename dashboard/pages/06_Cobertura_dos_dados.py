@@ -9,7 +9,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_DIR))
 
 from analysis.analysis import prepare_observations
-from dashboard.common import MONTH_NAMES
+from dashboard.common import MONTH_NAMES, initialise_app_data
 from config import DATABASE_PATH
 from lotacor.database import initialise_database, load_download_history, load_observations
 
@@ -17,6 +17,7 @@ st.set_page_config(page_title="Cobertura dos dados · Adamastus", page_icon="�
 st.title("Cobertura e qualidade dos dados")
 st.caption("Verifique a cobertura dos dados antes de interpretar as tendências")
 
+initialise_app_data()
 initialise_database()
 observations = prepare_observations(load_observations())
 history = load_download_history()

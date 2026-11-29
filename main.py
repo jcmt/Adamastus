@@ -1,6 +1,7 @@
 import argparse
 
-from config import START_DATE, END_DATE, MAX_WORKERS
+from config import START_DATE, END_DATE, MAX_WORKERS, DATA_DIR, GOOGLE_DRIVE_FOLDER_ID
+from lotacor.data_sync import sync_drive_data
 from lotacor.database import initialise_database
 from lotacor.downloader import download_data
 from lotacor.exports import export_csv
@@ -28,6 +29,13 @@ def main():
     if args.workers < 1:
         raise ValueError("Number of workers must be at least 1.")
 
+    print("A sincronizar os dados do Google Drive...")
+    print(f"Destino da base de dados: {DATA_DIR / 'lotacor.db'}")
+    sync_drive_data(
+        DATA_DIR,
+        GOOGLE_DRIVE_FOLDER_ID,
+        progress_callback=print,
+    )
     initialise_database()
     failed_downloads = 0
     if not args.export_only:

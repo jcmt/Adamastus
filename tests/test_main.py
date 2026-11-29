@@ -8,8 +8,9 @@ import main
 class MainTests(unittest.TestCase):
     @patch("main.export_csv")
     @patch("main.download_data")
+    @patch("main.sync_drive_data")
     @patch("main.initialise_database")
-    def test_returns_nonzero_when_any_download_fails(self, initialise, download, export):
+    def test_returns_nonzero_when_any_download_fails(self, initialise, sync, download, export):
         download.side_effect = [
             {"downloaded": 2, "failed": 0, "skipped": 0},
             {"downloaded": 1, "failed": 1, "skipped": 0},
@@ -23,8 +24,9 @@ class MainTests(unittest.TestCase):
 
     @patch("main.export_csv")
     @patch("main.download_data")
+    @patch("main.sync_drive_data")
     @patch("main.initialise_database")
-    def test_export_only_does_not_download(self, initialise, download, export):
+    def test_export_only_does_not_download(self, initialise, sync, download, export):
         with patch.object(sys, "argv", ["main.py", "--export-only"]):
             result = main.main()
         self.assertEqual(result, 0)

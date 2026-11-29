@@ -98,3 +98,56 @@ The register separately records the annual commercial limits in Annex I and acce
 Source: https://jo.azores.gov.pt/api/public/anexo/-80436366?filename=Anexo.pdf
 
 The DRP historical TAC series and the Portaria commercial limits are different management datasets. They are kept as separate chart series and must not be added together. Likewise, species-specific regimes such as Imperadores (Portaria 93/2017 and amendments) and Goraz are documented separately where a single comparable annual regional total has not been verified.
+
+## AIS-derived apparent fishing activity
+
+The optional AIS collector uses the Global Fishing Watch (GFW) API v3:
+
+- Events API: <https://globalfishingwatch.org/our-apis/documentation/docs/v3/events>
+- Vessels API: <https://globalfishingwatch.org/our-apis/documentation/docs/v3/vessels>
+- EEZ reference regions: <https://globalfishingwatch.org/our-apis/documentation/docs/v3/datasets/regions>
+- API terms and access: <https://globalfishingwatch.org/our-apis/documentation/>
+
+The collector stores records from `public-global-fishing-events:latest` and resolves vessel
+identity through `public-global-vessel-identity:latest`. It resolves the Azores EEZ region ID
+from the live GFW `public-eez-areas` reference dataset rather than hard-coding an ID. Events can be assigned to separate `azores_eez` and `azorean_fleet` cohorts in the database.
+The dashboard currently uses only `azores_eez`. The optional regional-fleet cohort requires
+a complete curated vessel register in `data/azorean_fleet.csv`, with documented provenance;
+MMSI/IMO identifiers are resolved only where they produce a unique exact match to a GFW AIS
+self-reported identifier. It is not currently displayed because a verified regional fleet
+register has not yet been established. Portuguese flag state is not sufficient to infer
+regional fleet membership.
+
+GFW apparent fishing events are model-derived indicators based on AIS and must not be treated
+as direct observations of catch or fishing activity. AIS coverage, vessel identity and gear
+classification are incomplete and uncertain. API access is subject to GFW's current
+non-commercial terms, rate limits, dataset caveats and attribution requirements. Consult GFW's
+current documentation before publication or redistribution.
+
+
+## AIS heatmap and mapped fishing restrictions
+
+The AIS dashboard aggregates GFW apparent fishing-event positions into 0.1-degree cells and
+retains cells with at least two distinct events. Where fishing hours are available for every
+event in the selected period, cell intensity is the sum of those hours; otherwise intensity is
+the event count. This is an event-density representation, not a direct measurement of fishing
+effort or a complete record of fishing activity.
+
+The dashboard can overlay three polygon layers from the Blue Azores planning GIS FeatureServer:
+
+- `Areas restricao pesca`, layer 231.
+- `Regulamentos pesca areas protegidas zona maritima santa maria`, layer 224.
+- `Parque marinho`, layer 234.
+
+Service: https://services1.arcgis.com/4TXrdeWh0RyCqPgB/ArcGIS/rest/services/Azores_Blue_Prosperity_Vectors_v2/FeatureServer
+
+The source describes this service as data used for the Blue Azores planning initiative. Its
+polygons are therefore presented as mapped areas and are not independently treated as definitive
+legal fishing prohibitions. The legal regime must be checked against the applicable category,
+gear, activity, exceptions and current legal act. Decreto Legislativo Regional n.º 6/2026/A,
+published on 3 March 2026, amended the Azores Marine Park regime. It permits commercial tuna
+pole-and-line fishing in high-protection areas (Article 18(3)); the legal framework also sets
+different prohibitions for marine nature reserves, habitat/species management areas and resource
+management areas (Articles 76–78).
+
+Legal source: https://diariodarepublica.pt/dr/detalhe/decreto-legislativo-regional/6-2026-1065236029

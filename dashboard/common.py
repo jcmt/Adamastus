@@ -8,6 +8,8 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
+from config import DATA_DIR, DATABASE_PATH, GOOGLE_DRIVE_FOLDER_ID
+from lotacor.data_sync import sync_drive_data
 from analysis.analysis import prepare_observations
 from lotacor.database import initialise_database, load_download_history, load_observations
 
@@ -18,8 +20,109 @@ MONTH_NAMES = {
 }
 
 
+@st.cache_resource(show_spinner=False)
+def initialise_app_data():
+    """Synchronise shared data once and display file-download progress."""
+    database_destination = DATABASE_PATH.resolve()
+    progress_bar = None
+    status_text = None
+
+    try:
+        with st.status(
+            "A preparar a transferência dos dados do Google Drive...",
+            expanded=True,
+        ) as status:
+            status_text = st.empty()
+            detail_text = st.empty()
+            progress_bar = st.progress(0, text="A iniciar...")
+
+            def show_sync_progress(event):
+                stage = event.get("stage")
+                filename = event.get("filename", "")
+                file_index = event.get("file_index", 0)
+                file_count = event.get("file_count", 6)
+
+                if stage == "folder_start":
+                    status_text.write(
+                        "A descarregar os seis ficheiros do Google Drive..."
+                    )
+                    detail_text.caption(
+                        "A transferência da pasta pode demorar alguns minutos."
+                    )
+                    progress_bar.progress(
+                        0, text="A descarregar a pasta completa..."
+                    )
+                elif stage == "file_start":
+                    destination = event.get("destination", "")
+                    status_text.write(
+                        f"A transferir {filename} ({file_index}/{file_count})"
+                    )
+                    if filename == "lotacor.db":
+                        detail_text.caption(
+                            f"Destino da base de dados: {destination}"
+                        )
+                    progress_bar.progress(
+                        (file_index - 1) / file_count,
+                        text=f"A transferir {filename}...",
+                    )
+                elif stage == "download":
+                    fraction = event.get("file_fraction")
+                    overall = (file_index - 1) / file_count
+                    if fraction is not None:
+                        overall += fraction / file_count
+                        downloaded = event["downloaded_bytes"] / (1024 ** 2)
+                        total = event["total_bytes"] / (1024 ** 2)
+                        label = (
+                            f"{filename}: {downloaded:.1f} / {total:.1f} MB "
+                            f"({fraction:.0%})"
+                        )
+                    else:
+                        label = f"A transferir {filename}..."
+                    progress_bar.progress(
+                        min(overall, 1.0), text=label
+                    )
+                elif stage == "file_complete":
+                    progress_bar.progress(
+                        file_index / file_count,
+                        text=f"{filename} transferido e validado",
+                    )
+                elif stage == "complete":
+                    status_text.write(event["message"])
+                    detail_text.empty()
+                    progress_bar.progress(1.0, text="Sincronização concluída")
+
+            result = sync_drive_data(
+                DATA_DIR,
+                GOOGLE_DRIVE_FOLDER_ID,
+                progress_callback=show_sync_progress,
+            )
+            status.update(
+                label=(
+                    "Dados sincronizados. Base de dados disponível em: "
+                    f"{database_destination}"
+                ),
+                state="complete",
+                expanded=False,
+            )
+            return result
+    except Exception as exc:
+        if not DATABASE_PATH.exists():
+            st.error(
+                "Não foi possível descarregar a base de dados do Google Drive. "
+                f"Destino esperado: {database_destination}. Detalhe: {exc}"
+            )
+            st.stop()
+        st.warning(
+            "Não foi possível sincronizar os dados do Google Drive. "
+            "Será utilizada a cópia local existente em: "
+            f"{database_destination}. Detalhe: {exc}"
+        )
+        return None
+
+
 @st.cache_data(ttl=60)
 def get_data():
+    initialise_app_data()
     initialise_database()
     observations = prepare_observations(load_observations())
     observations = observations[observations["query_type"] == "DNA"].copy()
