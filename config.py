@@ -1,5 +1,6 @@
 from pathlib import Path
 from datetime import date
+import os
 
 
 # ============================================================
@@ -7,11 +8,14 @@ from datetime import date
 # ============================================================
 
 PROJECT_DIR = Path(__file__).resolve().parent
-DATA_DIR = PROJECT_DIR / "data"
+DATA_DIR = Path(os.getenv("ADAMASTUS_DATA_DIR", PROJECT_DIR / "data")).expanduser()
 EXPORT_DIR = DATA_DIR / "exports"
 FIGURES_DIR = PROJECT_DIR / "figures"
 
 DATABASE_PATH = DATA_DIR / "lotacor.db"
+GOOGLE_DRIVE_FOLDER_ID = os.getenv(
+    "ADAMASTUS_DRIVE_FOLDER_ID", "1Bqpkz8WXP_r_8ttmztcbuK9P-kBsr75k"
+)
 CSV_PATH = EXPORT_DIR / "lotacor_monthly.csv"
 
 
